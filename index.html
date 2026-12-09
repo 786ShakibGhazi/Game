@@ -16,8 +16,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
 :root {
-    --bg: #07031a;    git config --global user.name "SHAKIB GHAZI"
-    git config --global user.email "your-real-email@example.com"
+    --bg: #07031a;
     --bg-2: #0d0221;
     --card: rgba(255, 255, 255, 0.05);
     --line: rgba(255, 255, 255, 0.1);
@@ -112,7 +111,7 @@ a:hover { text-decoration: underline; }
 /* Phone mockup */
 .hero-visual { position: relative; display: flex; justify-content: center; }
 .glow {
-    position: absolute; width: 420px; height: 420px; border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    position: absolute; width: min(420px, 100%); aspect-ratio: 1; border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%, -50%);
     background: radial-gradient(circle, rgba(124, 77, 255, .55), transparent 65%); filter: blur(30px);
 }
 .phone {
@@ -214,6 +213,19 @@ a:hover { text-decoration: underline; }
 .checks li { padding-left: 34px; position: relative; margin: 10px 0; }
 .checks li::before { content: '\2713'; position: absolute; left: 0; top: 0; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--cyan); color: #04202a; font-weight: 800; font-size: 14px; }
 .note { font-size: 13px; color: var(--muted); font-style: italic; }
+.screenshots {
+    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(190px, 240px);
+    gap: 20px; overflow-x: auto; overscroll-behavior-inline: contain;
+    scroll-snap-type: x mandatory; padding: 8px 4px 20px;
+}
+.screenshot { scroll-snap-align: start; margin: 0; }
+.screenshot img {
+    width: 100%; height: auto;
+    background: #100821; border: 2px solid rgba(255,255,255,.16);
+    border-radius: 22px; box-shadow: 0 16px 35px rgba(0,0,0,.35);
+}
+.screenshot figcaption { padding: 12px 4px; color: var(--text); font-weight: 600; text-align: center; }
+.gallery-hint { color: var(--muted); text-align: center; font-size: 14px; margin: -20px 0 22px; }
 .face-wall { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; padding: 22px; border-radius: 28px; background: rgba(255, 255, 255, .04); border: 1px solid var(--line); }
 .face-wall .slot { aspect-ratio: 1; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .25); background: rgba(255, 255, 255, .06); display: grid; place-items: center; overflow: hidden; animation: pulse 3.5s ease-in-out infinite; }
 .face-wall .slot img { width: 90%; }
@@ -312,6 +324,7 @@ a:hover { text-decoration: underline; }
                 <a href="#worlds">Worlds</a>
                 <a href="#powerups">Power-Ups</a>
                 <a href="#faces">Your Face</a>
+                <a href="#screenshots">Screenshots</a>
                 <a href="#faq">FAQ</a>
             </nav>
             <a class="btn btn-play btn-sm" href="#download" data-play>Play Free</a>
@@ -481,6 +494,25 @@ a:hover { text-decoration: underline; }
                     <p class="note">Only use photos of people who are happy to appear in your game.</p>
                 </div>
                 <div class="face-wall" id="faceWall" aria-hidden="true"></div>
+            </div>
+        </section>
+
+        <section class="section alt" id="screenshots">
+            <div class="container">
+                <p class="eyebrow">Take a look</p>
+                <h2 class="h2">See the <span class="grad">game in action</span></h2>
+                <p class="sub">Explore classic levels and create a custom game with your own head squad.</p>
+                <p class="gallery-hint">Swipe or scroll to see more screenshots</p>
+                <div class="screenshots" role="region" aria-label="Game screenshot gallery" tabindex="0">
+                    <figure class="screenshot"><img src="assets/screen-home.webp" alt="HEAD CRUSH home screen with classic and custom game options" loading="lazy" width="768" height="1365"><figcaption>Choose how to play</figcaption></figure>
+                    <figure class="screenshot"><img src="assets/screen-levels.webp" alt="Classic game level selection screen" loading="lazy" width="768" height="1365"><figcaption>Explore the levels</figcaption></figure>
+                    <figure class="screenshot"><img src="assets/screen-jungle.webp" alt="Jungle Roar match-three game board" loading="lazy" width="768" height="1229"><figcaption>Jungle Roar</figcaption></figure>
+                    <figure class="screenshot"><img src="assets/screen-pirate.webp" alt="Pirate Bay game board with frozen cells and obstacles" loading="lazy" width="768" height="1229"><figcaption>Pirate Bay</figcaption></figure>
+                    <figure class="screenshot"><img src="assets/screen-ultimate.webp" alt="Ultimate Mix match-three game board" loading="lazy" width="768" height="1229"><figcaption>Ultimate Mix</figcaption></figure>
+                    <figure class="screenshot"><img src="assets/screen-custom-setup.webp" alt="Custom game setup screen with photo slots and head styles" loading="lazy" width="768" height="1365"><figcaption>Design your heads</figcaption></figure>
+                    <figure class="screenshot"><img src="assets/screen-custom-levels.webp" alt="Custom game level selection screen" loading="lazy" width="768" height="1536"><figcaption>Your custom game</figcaption></figure>
+                    <figure class="screenshot"><img src="assets/screen-custom-play.webp" alt="Custom game board using selected face photos" loading="lazy" width="768" height="1365"><figcaption>Play with your squad</figcaption></figure>
+                </div>
             </div>
         </section>
 
