@@ -19,9 +19,14 @@ import {
 import { slug } from "./app-utils";
 
 function useBrowserLocation() {
-  const [pathname, setPathname] = useState(window.location.pathname);
+  const base = import.meta.env.BASE_URL;
+  const normalize = (pathname) => {
+    const relative = pathname.startsWith(base) ? pathname.slice(base.length - 1) : pathname;
+    return relative === "" ? "/" : relative;
+  };
+  const [pathname, setPathname] = useState(normalize(window.location.pathname));
   useEffect(() => {
-    const update = () => setPathname(window.location.pathname);
+    const update = () => setPathname(normalize(window.location.pathname));
     window.addEventListener("popstate", update);
     return () => window.removeEventListener("popstate", update);
   }, []);
@@ -29,15 +34,17 @@ function useBrowserLocation() {
 }
 
 function Link({ to, onClick, children, ...props }) {
+  const base = import.meta.env.BASE_URL;
+  const href = base === "/" ? to : `${base}${to.replace(/^\//, "")}`;
   return (
     <a
       {...props}
-      href={to}
+      href={href}
       onClick={(event) => {
         if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
         onClick?.(event);
-        window.history.pushState({}, "", to);
+        window.history.pushState({}, "", href);
         window.dispatchEvent(new PopStateEvent("popstate"));
       }}
     >
@@ -91,8 +98,8 @@ export default function App() {
 
   useEffect(() => {
     Promise.all([
-      fetch("/static/catalog.json").then((r) => r.json()),
-      fetch("/static/unavailable.json").then((r) => r.json()),
+      fetch(`${import.meta.env.BASE_URL}catalog.json`).then((r) => r.json()),
+      fetch(`${import.meta.env.BASE_URL}unavailable.json`).then((r) => r.json()),
     ]).then(([catalogData, unavailableData]) => {
       setCatalog(catalogData);
       setUnavailable(unavailableData);
@@ -104,7 +111,7 @@ export default function App() {
   }, [theme]);
 
   useEffect(() => {
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js");
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`, { scope: import.meta.env.BASE_URL });
   }, []);
 
   useEffect(() => {
@@ -218,7 +225,7 @@ export default function App() {
   return (
     <div className={closed ? "closed" : ""}>
       <aside>
-        <Link className="logo" to="/"><img src="/static/n.svg" alt="" />Nexora<em>Hub</em></Link>
+        <Link className="logo" to="/"><img src={`${import.meta.env.BASE_URL}n.svg`} alt="" />Nexora<em>Hub</em></Link>
         {nav.map((title, index) => {
           const Icon = iconForNav[index] || LayoutGrid;
           return (
@@ -293,7 +300,7 @@ function HeadCrushPage() {
     <section className="headcrush-page" aria-label="HeadCrush Game">
       <iframe
         title="HeadCrush Game"
-        src="/static/headcrush/index.html"
+        src={`${import.meta.env.BASE_URL}headcrush/index.html`}
         className="headcrush-frame"
       />
     </section>
@@ -352,7 +359,7 @@ function ToolPage({ tool, title, active, toast }) {
     counts[title] = (counts[title] || 0) + 1;
     localStorage.counts = JSON.stringify(counts);
     let mounted = true;
-    import(tool.k ? "/static/tools.js" : "/static/game.js").then((module) => {
+    import(tool.k ? `${import.meta.env.BASE_URL}tools.js` : `${import.meta.env.BASE_URL}game.js`).then((module) => {
       if (mounted) module.default(workRef.current, tool.k, tool.i, title, toast);
     });
     return () => { mounted = false; workRef.current?.replaceChildren(); };
@@ -369,8 +376,8 @@ function ToolPage({ tool, title, active, toast }) {
 function InfoPage({ title }) {
   if (title === "Privacy" || title === "Terms") {
     const legalPath = title === "Privacy"
-      ? "/static/headcrush/privacy-policy.html"
-      : "/static/headcrush/terms.html";
+      ? `${import.meta.env.BASE_URL}headcrush/privacy-policy.html`
+      : `${import.meta.env.BASE_URL}headcrush/terms.html`;
     return (
       <section className="legal-page" aria-label={`${title} page`}>
         <iframe

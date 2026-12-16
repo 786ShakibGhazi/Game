@@ -1,19 +1,19 @@
+const base = new URL("./", self.registration.scope).pathname;
 const shell = [
-  "/",
-  "/static/style.css",
-  "/static/n.svg",
-  "/static/react/index.html",
-  "/static/unavailable.json",
-  "/static/catalog.json",
-  "/static/icons.js",
-  "/static/tools.js",
-  "/static/utility.js",
-  "/static/game.js",
-  "/static/table.js",
-  "/static/chess.js",
-  "/static/puzzles.js",
-  "/static/arcade.js",
-  "/static/app.webmanifest",
+  base,
+  `${base}style.css`,
+  `${base}n.svg`,
+  `${base}unavailable.json`,
+  `${base}catalog.json`,
+  `${base}icons.js`,
+  `${base}tools.js`,
+  `${base}utility.js`,
+  `${base}game.js`,
+  `${base}table.js`,
+  `${base}chess.js`,
+  `${base}puzzles.js`,
+  `${base}arcade.js`,
+  `${base}app.webmanifest`,
 ];
 self.oninstall = (e) =>
   e.waitUntil(caches.open("nexora-1").then((c) => c.addAll(shell)));
@@ -22,13 +22,13 @@ self.onfetch = (e) => {
   if (
     u.origin !== location.origin ||
     e.request.method !== "GET" ||
-    u.pathname.startsWith("/api/")
+    u.pathname.startsWith(`${base}api/`)
   )
     return;
   if (e.request.mode === "navigate" || shell.includes(u.pathname))
     e.respondWith(
       fetch(e.request).catch(() =>
-        caches.match(e.request.mode === "navigate" ? "/" : u.pathname),
+        caches.match(e.request.mode === "navigate" ? base : u.pathname),
       ),
     );
 };

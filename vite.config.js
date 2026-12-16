@@ -3,12 +3,13 @@ import react from "@vitejs/plugin-react";
 
 export default defineConfig({
   plugins: [react()],
-  base: "/static/react/",
+  base: "/Game/",
   test: {
     include: ["src/**/*.test.{js,jsx,ts,tsx}"],
   },
+  publicDir: "static",
   build: {
-    outDir: "static/react",
+    outDir: "dist",
     emptyOutDir: true,
   },
   server: {
