@@ -18,10 +18,14 @@ import {
 } from "lucide-react";
 import { slug } from "./app-utils";
 
+const baseUrl = import.meta.env.BASE_URL;
+const staticAsset = (path) => `${baseUrl}static/${path}`;
+
 function useBrowserLocation() {
-  const base = import.meta.env.BASE_URL;
   const normalize = (pathname) => {
-    const relative = pathname.startsWith(base) ? pathname.slice(base.length - 1) : pathname;
+    const relative = pathname.startsWith(baseUrl)
+      ? pathname.slice(baseUrl.length - 1)
+      : pathname;
     return relative === "" ? "/" : relative;
   };
   const [pathname, setPathname] = useState(normalize(window.location.pathname));
@@ -34,8 +38,7 @@ function useBrowserLocation() {
 }
 
 function Link({ to, onClick, children, ...props }) {
-  const base = import.meta.env.BASE_URL;
-  const href = base === "/" ? to : `${base}${to.replace(/^\//, "")}`;
+  const href = baseUrl === "/" ? to : `${baseUrl}${to.replace(/^\//, "")}`;
   return (
     <a
       {...props}
@@ -98,8 +101,8 @@ export default function App() {
 
   useEffect(() => {
     Promise.all([
-      fetch(`${import.meta.env.BASE_URL}catalog.json`).then((r) => r.json()),
-      fetch(`${import.meta.env.BASE_URL}unavailable.json`).then((r) => r.json()),
+      fetch(staticAsset("catalog.json")).then((r) => r.json()),
+      fetch(staticAsset("unavailable.json")).then((r) => r.json()),
     ]).then(([catalogData, unavailableData]) => {
       setCatalog(catalogData);
       setUnavailable(unavailableData);
@@ -111,7 +114,9 @@ export default function App() {
   }, [theme]);
 
   useEffect(() => {
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`, { scope: import.meta.env.BASE_URL });
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register(`${baseUrl}sw.js`, { scope: baseUrl });
+    }
   }, []);
 
   useEffect(() => {
@@ -225,7 +230,7 @@ export default function App() {
   return (
     <div className={closed ? "closed" : ""}>
       <aside>
-        <Link className="logo" to="/"><img src={`${import.meta.env.BASE_URL}n.svg`} alt="" />Nexora<em>Hub</em></Link>
+        <Link className="logo" to="/"><img src={staticAsset("n.svg")} alt="" />Nexora<em>Hub</em></Link>
         {nav.map((title, index) => {
           const Icon = iconForNav[index] || LayoutGrid;
           return (
@@ -300,7 +305,7 @@ function HeadCrushPage() {
     <section className="headcrush-page" aria-label="HeadCrush Game">
       <iframe
         title="HeadCrush Game"
-        src={`${import.meta.env.BASE_URL}headcrush/index.html`}
+        src={staticAsset("headcrush/index.html")}
         className="headcrush-frame"
       />
     </section>
@@ -359,7 +364,7 @@ function ToolPage({ tool, title, active, toast }) {
     counts[title] = (counts[title] || 0) + 1;
     localStorage.counts = JSON.stringify(counts);
     let mounted = true;
-    import(tool.k ? `${import.meta.env.BASE_URL}tools.js` : `${import.meta.env.BASE_URL}game.js`).then((module) => {
+    import(staticAsset(tool.k ? "tools.js" : "game.js")).then((module) => {
       if (mounted) module.default(workRef.current, tool.k, tool.i, title, toast);
     });
     return () => { mounted = false; workRef.current?.replaceChildren(); };
@@ -376,8 +381,8 @@ function ToolPage({ tool, title, active, toast }) {
 function InfoPage({ title }) {
   if (title === "Privacy" || title === "Terms") {
     const legalPath = title === "Privacy"
-      ? `${import.meta.env.BASE_URL}headcrush/privacy-policy.html`
-      : `${import.meta.env.BASE_URL}headcrush/terms.html`;
+      ? staticAsset("headcrush/privacy-policy.html")
+      : staticAsset("headcrush/terms.html");
     return (
       <section className="legal-page" aria-label={`${title} page`}>
         <iframe

@@ -4,7 +4,7 @@ Local preview for trusted users. The original requirements are in [brief.md](bri
 
 ## Run on Windows
 
-The production and local Flask entry point serves the React build.
+The Vite build writes a root-deployable site to `dist/`. The local Flask entry point also serves that build.
 
 ```powershell
 npm install
@@ -69,6 +69,8 @@ Run the server and install requests and playwright in the test environment. Brow
 ## Hosting
 
 GitHub stores this source code, but GitHub Pages only serves static files and cannot run this Flask application, its conversion workers, or its video downloader. To host the full site, deploy the Dockerfile to a container platform such as Azure Container Apps, Google Cloud Run, or a Docker-compatible PaaS. Configure GitHub Actions to build and deploy it, and configure HTTPS and the host's listening port.
+
+For static hosting such as Hostinger, run `npm run build` and publish the **contents** of `dist/` to the domain's document root (for example, `public_html`). The root-based build is included in `dist/` so Git deployments without a Node build step can publish that directory; otherwise, upload its contents to `public_html`. The build defaults to `/` as its asset base and includes the site's `static/` files. The GitHub Pages workflow sets `VITE_BASE=/Game/` for the project-site URL. A static deployment does not run Flask, so server-backed tools such as downloads and conversions require a separately hosted Flask API. Configure the host to serve `index.html` as the fallback for client-side routes.
 
 This project is currently intended for trusted local use and is not ready for unrestricted public hosting. Before opening it to the internet, isolate conversion and media-download workers, add authentication or strict per-client quotas/rate limits to resource-intensive endpoints, and set request/execution limits and abuse monitoring. The current request throttling is per process, not per client.
 

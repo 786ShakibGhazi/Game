@@ -3,11 +3,11 @@ import react from "@vitejs/plugin-react";
 
 export default defineConfig({
   plugins: [react()],
-  base: "/Game/",
+  base: process.env.VITE_BASE || "/",
+  publicDir: false,
   test: {
     include: ["src/**/*.test.{js,jsx,ts,tsx}"],
   },
-  publicDir: "static",
   build: {
     outDir: "dist",
     emptyOutDir: true,
@@ -19,6 +19,13 @@ export default defineConfig({
       "/static": "http://127.0.0.1:8000",
       "/openapi.json": "http://127.0.0.1:8000",
       "/sw.js": "http://127.0.0.1:8000",
+    },
+  },
+  preview: {
+    port: 4173,
+    proxy: {
+      "/api": "http://127.0.0.1:8000",
+      "/openapi.json": "http://127.0.0.1:8000",
     },
   },
 });

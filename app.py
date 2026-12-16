@@ -1,6 +1,6 @@
 import sys
 sys.path[:0]=['.vendor','.deps','.libs']
-from flask import Flask,request,send_file,abort,jsonify
+from flask import Flask,request,send_file,send_from_directory,abort,jsonify
 from pathlib import Path
 import tempfile,subprocess,threading,time,secrets,json,shutil,os
 import ipaddress,socket,re
@@ -253,10 +253,12 @@ def sitemap():
     return '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+escape(u)+'</loc></url>' for u in urls)+'</urlset>',200,{'Content-Type':'application/xml'}
 @app.get('/robots.txt')
 def robots():return 'User-agent: *\nDisallow: /api/\n',200,{'Content-Type':'text/plain'}
+@app.get('/assets/<path:filename>')
+def react_asset(filename):return send_from_directory('dist/assets',filename)
 @app.get('/')
 @app.get('/<page>')
 def index(page=''):
-    react=Path('static/react/index.html')
+    react=Path('dist/index.html')
     if not react.exists():
         return 'React build missing. Run npm run build first.',503
     return send_file(str(react))
