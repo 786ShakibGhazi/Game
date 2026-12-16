@@ -4,6 +4,7 @@ COPY package.json package-lock.json* ./
 RUN npm install --package-lock-only --ignore-scripts && npm install
 COPY index.html vite.config.js ./
 COPY src src
+COPY scripts scripts
 COPY static static
 RUN npm run build
 

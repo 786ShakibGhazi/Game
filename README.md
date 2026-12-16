@@ -68,7 +68,21 @@ Run the server and install requests and playwright in the test environment. Brow
 
 ## Hosting
 
-GitHub stores this source code, but GitHub Pages only serves static files and cannot run this Flask application, its conversion workers, or its video downloader. To host the full site, deploy the Dockerfile to a container platform such as Azure Container Apps, Google Cloud Run, or a Docker-compatible PaaS. Configure GitHub Actions to build and deploy it, and configure HTTPS and the host's listening port.
+GitHub Pages and a static Hostinger deployment only serve files. They cannot run this Flask application, its conversion workers, or its video downloader. The tools submit jobs to `/api/jobs`, so the frontend and Flask API must be served from the same origin.
+
+To make the tools work in production, deploy the full application using the repository's Dockerfile to a container platform such as Azure Container Apps, Google Cloud Run, or a Docker-compatible PaaS. The image builds the Vite frontend and runs Flask/Waitress, serving both the site and API. Configure HTTPS, the platform's listening port, and `TRUSTED_HOSTS` as a comma-separated list of the hostnames users will visit (for example, the platform hostname and your custom domain, with no spaces). Point the domain to that service; do not keep serving the site as an unrelated static deployment. The GitHub Pages workflow remains a static-only build and does not provide the API.
+
+### Deploy on Render
+
+1. In Render, create a **Web Service** and connect this GitHub repository. Select **Docker** as the runtime and use the repository root as the Docker context.
+2. Set `TRUSTED_HOSTS` in the service's environment variables to the exact Render hostname shown after creation, plus the custom domain(s) you plan to use, comma-separated with no spaces. For example: `your-service.onrender.com,thetecheghazi.com,www.thetecheghazi.com`. Save changes and wait for the service to redeploy.
+3. Open the Render service URL and test a tool such as Merge PDFs. Since the app and API are on the same origin, requests to `/api/jobs` should reach Flask.
+4. In Render's **Custom Domains** settings, add the domain and follow the DNS records Render displays in Hostinger's DNS settings. Wait until Render reports the domain and HTTPS certificate are ready before relying on it.
+5. Once the custom domain opens the Render service correctly, stop using the separate static `public_html` build for that domain. Keep GitHub Pages if desired; it remains a static demo and its server-backed tools need an API.
+
+Choose a paid instance with enough memory for file processing; large PDFs, images, and videos can require substantial CPU, RAM, and temporary disk. The app keeps active job state in memory and temporary files on the instance, so an instance restart will interrupt active conversions. This project is not hardened for unrestricted public hosting; configure quotas/abuse protection and review the public deployment risks before launch.
+
+For local Docker testing, build and run the image with `docker build -t nexorahub .` and `docker run --rm -p 8000:8000 -e TRUSTED_HOSTS=localhost,127.0.0.1 nexorahub`, then open `http://127.0.0.1:8000`. The app reads the container platform's `PORT` environment variable when deployed.
 
 For static hosting such as Hostinger, run `npm run build` and publish the **contents** of `dist/` to the domain's document root (for example, `public_html`). The root-based build is included in `dist/` so Git deployments without a Node build step can publish that directory; otherwise, upload its contents to `public_html`. The build defaults to `/` as its asset base and includes the site's `static/` files. The GitHub Pages workflow sets `VITE_BASE=/Game/` for the project-site URL. A static deployment does not run Flask, so server-backed tools such as downloads and conversions require a separately hosted Flask API. Configure the host to serve `index.html` as the fallback for client-side routes.
 
