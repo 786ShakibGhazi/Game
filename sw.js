@@ -1,19 +1,20 @@
 const base = new URL("./", self.registration.scope).pathname;
+const asset = (path) => `${base}static/${path}`;
 const shell = [
   base,
-  `${base}style.css`,
-  `${base}n.svg`,
-  `${base}unavailable.json`,
-  `${base}catalog.json`,
-  `${base}icons.js`,
-  `${base}tools.js`,
-  `${base}utility.js`,
-  `${base}game.js`,
-  `${base}table.js`,
-  `${base}chess.js`,
-  `${base}puzzles.js`,
-  `${base}arcade.js`,
-  `${base}app.webmanifest`,
+  asset("style.css"),
+  asset("n.svg"),
+  asset("unavailable.json"),
+  asset("catalog.json"),
+  asset("icons.js"),
+  asset("tools.js"),
+  asset("utility.js"),
+  asset("game.js"),
+  asset("table.js"),
+  asset("chess.js"),
+  asset("puzzles.js"),
+  asset("arcade.js"),
+  asset("app.webmanifest"),
 ];
 self.oninstall = (e) =>
   e.waitUntil(caches.open("nexora-1").then((c) => c.addAll(shell)));
