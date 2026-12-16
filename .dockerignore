@@ -1,0 +1,7 @@
+*
+!app.py
+!worker.py
+!requirements.txt
+!openapi.json
+!static/
+!static/**

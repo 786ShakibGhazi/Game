@@ -1,0 +1,22 @@
+import sys
+sys.path.insert(0,'.vendor')
+from playwright.sync_api import sync_playwright
+with sync_playwright() as pw:
+    b=pw.chromium.launch(channel='msedge',headless=True)
+    p=b.new_page(viewport={'width':1440,'height':920})
+    p.on('pageerror',lambda e:print('ERROR',e))
+    p.goto('http://127.0.0.1:8000/')
+    p.wait_for_timeout(1300)
+    p.screenshot(path='screen.png')
+    print(p.title())
+    p.keyboard.press('Control+k')
+    p.locator('dialog input').fill('JSON Formatter')
+    p.keyboard.press('Enter')
+    p.locator('textarea').first.fill('{"test":42}',timeout=5000)
+    p.locator('#work button').first.click()
+    assert '42' in p.locator('pre').inner_text()
+    p.set_viewport_size({'width':375,'height':812})
+    p.goto('http://127.0.0.1:8000/tic-tac-toe')
+    p.locator('.board button').first.click(timeout=5000)
+    assert p.evaluate('document.body.scrollWidth<=innerWidth')
+    b.close()
