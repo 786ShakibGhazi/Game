@@ -1,0 +1,13 @@
+.deps/
+__pycache__/
+*.png
+.env
+
+.vendor/
+.libs/
+.format/
+.venv/
+node_modules/
+static/react/
+*.log
+.github/modernize/

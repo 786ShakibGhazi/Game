@@ -1,0 +1,121 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Nexora processing API",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/jobs": {
+      "post": {
+        "summary": "Submit a conversion",
+        "parameters": [
+          {
+            "name": "X-Nexora",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "g",
+                  "i"
+                ],
+                "properties": {
+                  "g": {
+                    "type": "integer",
+                    "description": "Zero-based category index in static/catalog.json"
+                  },
+                  "i": {
+                    "type": "integer",
+                    "description": "Zero-based tool index"
+                  },
+                  "file": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    }
+                  },
+                  "text": {
+                    "type": "string"
+                  },
+                  "a": {
+                    "type": "string"
+                  },
+                  "b": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Job ID in JSON field id"
+          },
+          "413": {
+            "description": "Over upload limit"
+          },
+          "429": {
+            "description": "Workers busy"
+          }
+        }
+      }
+    },
+    "/api/jobs/{id}": {
+      "parameters": [
+        {
+          "in": "path",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "summary": "Poll status or retrieve completed output",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "download",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON status running, done or failed. With download parameter, completed attachment."
+          },
+          "404": {
+            "description": "Unknown or expired job"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Cancel processing",
+        "responses": {
+          "204": {
+            "description": "Stopped"
+          },
+          "404": {
+            "description": "Unknown job"
+          }
+        }
+      }
+    }
+  }
+}

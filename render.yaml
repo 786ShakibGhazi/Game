@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: nexorahub
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: TRUSTED_HOSTS
+        sync: false
