@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Play HEADS CRUSH</title>
+  <meta name="theme-color" content="#07031a">
+  <link rel="icon" type="image/png" href="assets/icon.png">
+  <link rel="stylesheet" href="game.css">
+</head>
+<body>
+  <main class="game-shell">
+    <header class="topbar">
+      <a class="brand-link" href="index.html" aria-label="HEADS CRUSH home">
+        <img src="assets/icon.png" alt="">
+        <span>HEADS CRUSH</span>
+      </a>
+      <div class="level-title"><small id="worldName">WEB PLAY</small><strong id="levelTitle">Level 1</strong></div>
+      <button class="icon-button" id="soundButton" type="button" aria-label="Mute sound" title="Mute sound">&#128266;</button>
+    </header>
+
+    <nav class="level-strip" id="levelStrip" aria-label="Choose a web level"></nav>
+
+    <section class="play-area" aria-label="HEADS CRUSH game">
+      <aside class="side-panel" aria-label="Level progress">
+        <div class="stat"><span>BEST</span><strong id="bestScore">0</strong></div>
+        <div class="stat"><span>STARS</span><strong id="stars">&#9734;&#9734;&#9734;</strong></div>
+      </aside>
+
+      <div class="board-column">
+        <div class="objective" aria-label="Score progress"><div class="objective-fill" id="objectiveFill"></div></div>
+        <div class="board" id="board" role="grid" aria-label="Match three board"></div>
+      </div>
+
+      <aside class="side-panel" aria-label="Score and moves">
+        <div class="stat"><span>SCORE</span><strong id="score">0</strong></div>
+        <div class="stat"><span>MOVES</span><strong id="moves">24</strong></div>
+      </aside>
+    </section>
+  </main>
+
+  <div class="combo-toast" id="comboToast" aria-live="polite"></div>
+
+  <div class="overlay" id="endOverlay" hidden>
+    <div class="overlay-card">
+      <h1 id="endTitle">Level Complete</h1>
+      <p id="endText"></p>
+      <div class="actions">
+        <button class="action secondary" id="homeButton" type="button">Home</button>
+        <button class="action primary" id="restartButton" type="button">Play Again</button>
+        <button class="action primary" id="nextLevelButton" type="button" hidden>Next Level</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

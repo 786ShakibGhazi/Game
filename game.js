@@ -1,496 +1,415 @@
-import { table } from "./table.js";
-import { puzzle } from "./puzzles.js";
-import { arcade } from "./arcade.js";
-export default function game(el, g, i, title, toast) {
-  const $ = (s) => el.querySelector(s),
-    pick = (a) => a[Math.floor(Math.random() * a.length)],
-    range = (n) => Array.from({ length: n }, (_, j) => j);
-  function shuffle(a) {
-    for (let j = a.length - 1; j; j--) {
-      let k = Math.floor(Math.random() * (j + 1));
-      [a[j], a[k]] = [a[k], a[j]];
+(() => {
+  'use strict';
+
+  const SIZE = 7;
+  const LEVELS = [
+    { name: 'Sweet Start', emoji: '🍬', accent: '#FFD600', moves: 24, target: 4000, pieces: ['n1', 'n2', 'n3', 'n4', 'n5'] },
+    { name: 'Sugar Rush', emoji: '🍭', accent: '#FF6D00', moves: 23, target: 4600, pieces: ['n6', 'n7', 'n8', 'n1', 'n3', 'n5'] },
+    { name: 'Jungle Roar', emoji: '🦁', accent: '#2E7D32', moves: 22, target: 5200, pieces: ['n1', 'n2', 'n3', 'n6', 'n7', 'n8', 'n4'] },
+    { name: 'Horror Night', emoji: '👻', accent: '#7B1FA2', moves: 22, target: 5800, pieces: ['n6', 'n7', 'n8', 'a1', 'a2', 'a3', 'a4'] },
+    { name: 'Pirate Bay', emoji: '⚓', accent: '#1565C0', moves: 21, target: 6400, pieces: ['a1', 'a2', 'a3', 'a4', 'n1', 'n3', 'n6'] },
+    { name: 'Crystal Cave', emoji: '💎', accent: '#00E5FF', moves: 20, target: 7000, pieces: ['a1', 'a2', 'a3', 'a4', 'c1', 'c2', 'n4', 'n8'] },
+    { name: 'Dragon\'s Lair', emoji: '🐉', accent: '#D50000', moves: 20, target: 7600, pieces: ['c1', 'c2', 'c3', 'c4', 'a1', 'a2', 'a3', 'a4'] },
+    { name: 'Space Odyssey', emoji: '🚀', accent: '#304FFE', moves: 19, target: 8200, pieces: ['c1', 'c2', 'c3', 'c4', 'h1', 'h2', 'h3', 'h4'] },
+    { name: 'Candy Storm', emoji: '⚡', accent: '#FF6F00', moves: 18, target: 9000, pieces: ['h1', 'h2', 'h3', 'h4', 'c1', 'c2', 'c3', 'c4', 'n1'] },
+    { name: 'Ultimate Mix', emoji: '🔥', accent: '#FF1744', moves: 18, target: 10000, pieces: ['n1', 'n8', 'a1', 'a4', 'c1', 'c4', 'h1', 'h2', 'h3', 'h4'] }
+  ];
+
+  const levelStrip = document.getElementById('levelStrip');
+  const levelTitle = document.getElementById('levelTitle');
+  const worldName = document.getElementById('worldName');
+  const nextLevelButton = document.getElementById('nextLevelButton');
+  const urlLevel = Number(new URLSearchParams(window.location.search).get('level'));
+  let currentLevel = Number.isInteger(urlLevel) && urlLevel >= 1 && urlLevel <= 10 ? urlLevel : 1;
+
+  const boardElement = document.getElementById('board');
+  const scoreElement = document.getElementById('score');
+  const movesElement = document.getElementById('moves');
+  const bestElement = document.getElementById('bestScore');
+  const starsElement = document.getElementById('stars');
+  const objectiveFill = document.getElementById('objectiveFill');
+  const comboToast = document.getElementById('comboToast');
+  const endOverlay = document.getElementById('endOverlay');
+  const endTitle = document.getElementById('endTitle');
+  const endText = document.getElementById('endText');
+  const soundButton = document.getElementById('soundButton');
+
+  let board = [];
+  let cells = [];
+  let selected = null;
+  let score = 0;
+  let PIECES = [];
+  let TARGET_SCORE = 4000;
+  let START_MOVES = 24;
+  let moves = START_MOVES;
+  let busy = false;
+  let muted = false;
+  let pointerStart = null;
+  let audioContext = null;
+
+  let best = 0;
+
+  function randomPiece() {
+    return PIECES[Math.floor(Math.random() * PIECES.length)];
+  }
+
+  function hasInitialMatch(index) {
+    const piece = board[index];
+    const row = Math.floor(index / SIZE);
+    const col = index % SIZE;
+    if (col >= 2 && board[index - 1] === piece && board[index - 2] === piece) return true;
+    if (row >= 2 && board[index - SIZE] === piece && board[index - SIZE * 2] === piece) return true;
+    return false;
+  }
+
+  function makeBoard() {
+    board = new Array(SIZE * SIZE).fill(null);
+    boardElement.innerHTML = '';
+    cells = [];
+
+    for (let i = 0; i < board.length; i++) {
+      let piece;
+      do {
+        piece = randomPiece();
+        board[i] = piece;
+      } while (hasInitialMatch(i));
+
+      const cell = document.createElement('button');
+      cell.type = 'button';
+      cell.className = 'cell';
+      cell.setAttribute('role', 'gridcell');
+      cell.dataset.index = i;
+      const image = document.createElement('img');
+      image.src = `assets/${piece}.png`;
+      image.alt = '';
+      image.draggable = false;
+      cell.appendChild(image);
+      cell.addEventListener('click', () => handleCellClick(i));
+      cell.addEventListener('pointerdown', (event) => {
+        pointerStart = { index: i, x: event.clientX, y: event.clientY };
+      });
+      cell.addEventListener('pointerup', (event) => handlePointerUp(event));
+      boardElement.appendChild(cell);
+      cells.push(cell);
     }
-    return a;
   }
-  el.innerHTML =
-    '<div class="line"><button class="btn">Restart</button><button class="btn" id="pause">Pause</button><button class="btn" id="full">Fullscreen</button></div><p id="hint"></p><b id="msg" aria-live="polite"></b><div id="play"></div><p id="best"></p>';
-  let score = 0,
-    paused = false,
-    ended = false,
-    tick,
-    move,
-    key = "best" + i;
-  const play = $("#play"),
-    msg = (s) => ($("#msg").textContent = s),
-    hint = (s) => ($("#hint").textContent = s);
-  function points(n) {
-    score += n;
-    localStorage[key] = Math.max(score, Number(localStorage[key] || 0));
-    $("#best").textContent =
-      "Score " + score + " • Personal best " + localStorage[key];
+
+  function renderPiece(index) {
+    const image = cells[index].querySelector('img');
+    image.src = `assets/${board[index]}.png`;
   }
-  points(0);
-  function end(s, n = 0) {
-    ended = true;
-    points(n);
-    msg(s);
-    clearInterval(tick);
-  }
-  $("button").onclick = () => location.reload();
-  $("#full").onclick = () =>
-    document.fullscreenElement
-      ? document.exitFullscreen()
-      : document.querySelector(".box").requestFullscreen();
-  $("#pause").onclick = (e) => {
-    if (ended) return;
-    paused = !paused;
-    play.hidden = paused;
-    e.target.textContent = paused ? "Resume" : "Pause";
-  };
-  function board(width, values, click, lit = []) {
-    let grid = $(".board");
-    if (!grid) {
-      grid = document.createElement("div");
-      grid.className = "board";
-      play.prepend(grid);
+
+  function handleCellClick(index) {
+    if (busy || moves <= 0) return;
+    if (selected === null) {
+      selectCell(index);
+      return;
     }
-    grid.style.gridTemplateColumns = "repeat(" + width + ",1fr)";
-    let old = Array.from(grid.children).indexOf(document.activeElement);
-    grid.replaceChildren(
-      ...values.map((v, j) => {
-        let b = document.createElement("button");
-        b.textContent = v;
-        b.ariaLabel = "Cell " + (j + 1) + " " + v;
-        if (lit.includes(j)) b.className = "lit";
-        b.onclick = () => {
-          if (!paused && !ended) click(j);
-        };
-        return b;
-      }),
-    );
-    if (old >= 0) grid.children[old].focus({ preventScroll: true });
-  }
-  function arrows(fn) {
-    move = fn;
-    const row = document.createElement("div");
-    row.className = "line";
-    ["←", "↑", "→", "↓"].forEach((v, j) => {
-      let b = document.createElement("button");
-      b.className = "btn";
-      b.textContent = v;
-      b.onclick = () => {
-        if (!paused && !ended) move(j);
-      };
-      row.append(b);
-    });
-    play.append(row);
-    window.addEventListener("keydown", (e) => {
-      let d = ["ArrowLeft", "ArrowUp", "ArrowRight", "ArrowDown"].indexOf(
-        e.key,
-      );
-      if (d >= 0 && !paused && !ended) {
-        e.preventDefault();
-        move(d);
-      }
-    });
-  }
-  const words =
-      "ORBIT CLOUD SPARK RIVER TIGER OCEAN LIGHT DREAM PLANT EARTH PIANO MAGIC STORM LEMON PEACH".split(
-        " ",
-      ),
-    word = pick(words);
-  if ([15, 21, 24].includes(i))
-    return table(i, {
-      hint,
-      msg,
-      board,
-      range,
-      pick,
-      shuffle,
-      points,
-      end,
-      play,
-    });
-  if ([2, 22, 25, 26, 27, 29].includes(i))
-    return puzzle(i, {
-      hint,
-      msg,
-      board,
-      range,
-      pick,
-      shuffle,
-      points,
-      end,
-      play,
-    });
-  if ([11, 12, 13, 14, 16, 19].includes(i))
-    return arcade(play, i, hint, points, end, () => paused);
-  if (i === 0) {
-    hint(
-      "Select the first and last letters of " + word + ". Look across or down.",
-    );
-    let letters = range(64).map(() => pick("ABCDEFGHIJKLMNOPQRSTUVWXYZ")),
-      step = pick([1, 8]),
-      first = pick(range(64).filter((j) => (step === 1 ? j % 8 < 4 : j < 32))),
-      from;
-    for (let j = 0; j < 5; j++) letters[first + j * step] = word[j];
-    function choose(j) {
-      if (from == null) from = j;
-      else {
-        let d = (j - from) / 4;
-        if (
-          [1, 8, -1, -8].includes(d) &&
-          range(5)
-            .map((k) => letters[from + k * d])
-            .join("") === word
-        )
-          return end("Found " + word, 100);
-        from = null;
-      }
-      board(8, letters, choose, [from]);
+    if (selected === index) {
+      clearSelection();
+      return;
     }
-    board(8, letters, choose);
-  } else if ([1, 4, 5, 6].includes(i)) {
-    let tries = 6,
-      used = [],
-      scramble;
-    do {
-      scramble = shuffle([...word]).join("");
-    } while (scramble === word);
-    hint(
-      i === 1
-        ? "Guess a five-letter word. ● correct position, ○ present, – absent."
-        : i === 6
-          ? "Reveal the word with single letters. Six misses allowed."
-          : "Unscramble " + scramble,
-    );
-    play.innerHTML =
-      '<form><input aria-label="Guess" required pattern="[A-Za-z]{' +
-      (i === 6 ? 1 : 5) +
-      '}"><button class="btn primary">Guess</button></form><pre></pre>';
-    const masked = () =>
-      [...word].map((c) => (used.includes(c) ? c : "_")).join(" ");
-    if (i === 6) msg(masked());
-    $("form").onsubmit = (e) => {
-      e.preventDefault();
-      if (ended || paused) return;
-      const v = $("input").value.toUpperCase();
-      $("input").value = "";
-      if (i === 6) {
-        if (used.includes(v)) return;
-        used.push(v);
-        if (!word.includes(v)) tries--;
-        if (!masked().includes("_")) return end(word + " • Solved!", 100);
-        msg(masked() + " • " + tries + " misses left");
-        $("pre").textContent = used.join(" ");
-      } else {
-        if (
-          v === word ||
-          (i === 4 &&
-            words.includes(v) &&
-            [...word].sort().join() === [...v].sort().join())
-        )
-          return end("Solved! " + v, tries * 20);
-        tries--;
-        let rest = [...word].filter((c, j) => v[j] !== c);
-        $("pre").textContent +=
-          v +
-          " " +
-          [...v]
-            .map((c, j) =>
-              c === word[j]
-                ? "●"
-                : rest.includes(c) && rest.splice(rest.indexOf(c), 1)
-                  ? "○"
-                  : "–",
-            )
-            .join("") +
-          "\n";
-        msg(tries + " guesses left");
-      }
-      if (!tries) end("Answer • " + word);
-    };
-  } else if (i === 3) {
-    hint(
-      "Fill each row, column and 3×3 square with 1–9. Tap an empty cell to cycle digits.",
-    );
-    let nums = shuffle(range(9).map((x) => x + 1)),
-      solution = range(81).map(
-        (j) => nums[((j % 9) + Math.floor(j / 9) * 3 + Math.floor(j / 27)) % 9],
-      ),
-      open = shuffle(range(81)).slice(0, 29),
-      cells = solution.map((v, j) => (open.includes(j) ? "" : v));
-    function draw() {
-      board(
-        9,
-        cells,
-        (j) => {
-          if (open.includes(j)) {
-            cells[j] = (+cells[j] + 1) % 10 || "";
-            draw();
-            let valid = (a) => a.every(Boolean) && new Set(a).size === 9;
-            if (
-              range(9).every(
-                (k) =>
-                  valid(range(9).map((x) => cells[k * 9 + x])) &&
-                  valid(range(9).map((x) => cells[x * 9 + k])) &&
-                  valid(
-                    range(9).map(
-                      (x) =>
-                        cells[
-                          Math.floor(k / 3) * 27 +
-                            (k % 3) * 3 +
-                            Math.floor(x / 3) * 9 +
-                            (x % 3)
-                        ],
-                    ),
-                  ),
-              )
-            )
-              end("Solved!", 200);
+    if (areAdjacent(selected, index)) {
+      const first = selected;
+      clearSelection();
+      attemptSwap(first, index);
+    } else {
+      selectCell(index);
+    }
+  }
+
+  function handlePointerUp(event) {
+    if (!pointerStart || busy) return;
+    const dx = event.clientX - pointerStart.x;
+    const dy = event.clientY - pointerStart.y;
+    const distance = Math.max(Math.abs(dx), Math.abs(dy));
+    if (distance < 24) return;
+
+    const index = pointerStart.index;
+    const row = Math.floor(index / SIZE);
+    const col = index % SIZE;
+    let target = index;
+    if (Math.abs(dx) > Math.abs(dy)) target = dx > 0 ? index + 1 : index - 1;
+    else target = dy > 0 ? index + SIZE : index - SIZE;
+
+    if (target < 0 || target >= board.length) return;
+    if (Math.abs(dx) > Math.abs(dy) && Math.floor(target / SIZE) !== row) return;
+    if (Math.abs(dy) >= Math.abs(dx) && col !== target % SIZE) return;
+
+    clearSelection();
+    attemptSwap(index, target);
+    pointerStart = null;
+  }
+
+  function selectCell(index) {
+    selected = index;
+    cells[index].classList.add('selected');
+  }
+
+  function clearSelection() {
+    if (selected !== null) cells[selected].classList.remove('selected');
+    selected = null;
+  }
+
+  function areAdjacent(a, b) {
+    const rowA = Math.floor(a / SIZE);
+    const colA = a % SIZE;
+    const rowB = Math.floor(b / SIZE);
+    const colB = b % SIZE;
+    return Math.abs(rowA - rowB) + Math.abs(colA - colB) === 1;
+  }
+
+  function swap(a, b) {
+    [board[a], board[b]] = [board[b], board[a]];
+    renderPiece(a);
+    renderPiece(b);
+  }
+
+  async function attemptSwap(a, b) {
+    busy = true;
+    swap(a, b);
+    await wait(140);
+
+    let matches = findMatches();
+    if (matches.size === 0) {
+      swap(a, b);
+      busy = false;
+      return;
+    }
+
+    moves -= 1;
+    movesElement.textContent = moves;
+    playTone(220, 0.06);
+
+    let combo = 1;
+    while (matches.size > 0) {
+      await resolveMatches(matches, combo);
+      await collapseAndRefill();
+      combo += 1;
+      matches = findMatches();
+    }
+
+    busy = false;
+    updateScoreUI();
+
+    if (score >= TARGET_SCORE) {
+      finish(true);
+    } else if (moves <= 0) {
+      finish(false);
+    }
+  }
+
+  function findMatches() {
+    const matched = new Set();
+
+    for (let row = 0; row < SIZE; row++) {
+      let run = 1;
+      for (let col = 1; col <= SIZE; col++) {
+        const index = row * SIZE + col;
+        const previous = row * SIZE + col - 1;
+        if (col < SIZE && board[index] === board[previous]) {
+          run += 1;
+        } else {
+          if (run >= 3) {
+            for (let c = col - run; c < col; c++) matched.add(row * SIZE + c);
           }
-        },
-        open,
-      );
-    }
-    draw();
-  } else if (i === 20 || i === 23) {
-    let width = i === 20 ? 3 : 7,
-      goal = i === 20 ? 3 : 4,
-      a = Array(width * (width === 3 ? 3 : 6)).fill(""),
-      turn = "X";
-    hint("Two players on one device. Connect " + goal + " in a row.");
-    function draw() {
-      msg(turn + " to move");
-      board(width, a, (j) => {
-        if (width === 7) {
-          j %= width;
-          while (a[j + width] === "") j += width;
+          run = 1;
         }
-        if (a[j]) return;
-        a[j] = turn;
-        let player = turn;
-        turn = turn === "X" ? "O" : "X";
-        draw();
-        for (let x = 0; x < a.length; x++)
-          for (let d of [1, width, width - 1, width + 1]) {
-            if (
-              range(goal).every(
-                (k) =>
-                  a[x + d * k] === player &&
-                  Math.abs(((x + d * k) % width) - (x % width)) <= k,
-              )
-            )
-              return end(player + " wins!", 100);
-          }
-        if (!a.includes("")) end("Draw");
-      });
-    }
-    draw();
-  } else if (i === 9) {
-    let a = shuffle([...range(8), ...range(8)]),
-      open = [],
-      done = [];
-    hint("Flip two cards to find matching pairs.");
-    function draw() {
-      board(
-        4,
-        a.map((v, j) =>
-          open.includes(j) || done.includes(j) ? "◆●★▲♣☀♥♫"[v] : "?",
-        ),
-        (j) => {
-          if (done.includes(j) || open.includes(j)) return;
-          if (open.length === 2) open = [];
-          open.push(j);
-          if (open.length === 2 && a[j] === a[open[0]]) {
-            done.push(...open);
-            open = [];
-            points(10);
-          }
-          draw();
-          if (done.length === 16) end("All pairs found!");
-        },
-        done,
-      );
-    }
-    draw();
-  } else if (i === 17) {
-    hint("Wait for GO, then press the button as fast as you can.");
-    play.innerHTML = '<button class="btn primary">Wait…</button>';
-    let remaining = 80 + Math.random() * 200,
-      start;
-    tick = setInterval(() => {
-      if (!paused && !start && --remaining <= 0) {
-        start = performance.now();
-        $("#play button").textContent = "GO!";
-      }
-    }, 15);
-    $("#play button").onclick = () => {
-      if (ended || paused) return;
-      let ms = Math.round(performance.now() - start);
-      if (!start) end("Too early!");
-      else end(ms + " ms", Math.max(0, 1000 - ms));
-    };
-  } else if (i === 18) {
-    hint("Reveal every safe square. Numbers count adjacent mines.");
-    let mines = [],
-      seen = new Set(),
-      near = (j) =>
-        range(64).filter(
-          (x) =>
-            Math.abs((x % 8) - (j % 8)) <= 1 &&
-            Math.abs((x >> 3) - (j >> 3)) <= 1,
-        ),
-      count = (j) => near(j).filter((x) => mines.includes(x)).length;
-    function reveal(j) {
-      if (seen.has(j)) return;
-      seen.add(j);
-      if (!count(j)) near(j).forEach(reveal);
-    }
-    function draw() {
-      board(
-        8,
-        range(64).map((j) =>
-          ended && mines.includes(j) ? "✹" : seen.has(j) ? count(j) : "",
-        ),
-        (j) => {
-          if (!mines.length)
-            mines = shuffle(
-              range(64).filter((x) => !near(j).includes(x)),
-            ).slice(0, 10);
-          if (mines.includes(j)) end("Mine hit");
-          else {
-            reveal(j);
-            points(seen.size - score);
-            if (seen.size === 54) end("Cleared!");
-          }
-          draw();
-        },
-        [...seen],
-      );
-    }
-    draw();
-  } else if (i === 8) {
-    let a = [1, 2, 3, 4, 5, 6, 7, 8, ""];
-    function swap(j) {
-      let k = a.indexOf("");
-      if (
-        Math.abs((j % 3) - (k % 3)) +
-          Math.abs(Math.floor(j / 3) - Math.floor(k / 3)) ===
-        1
-      ) {
-        a[k] = a[j];
-        a[j] = "";
       }
     }
-    for (let k = 0; k < 300; k++) swap(pick(range(9)));
-    hint("Slide adjacent tiles into the gap to order 1–8.");
-    function draw() {
-      board(3, a, (j) => {
-        swap(j);
-        draw();
-        if (a.join("") === "12345678") end("Solved!", 100);
-      });
-    }
-    draw();
-  } else if (i === 7) {
-    hint("Use arrows to merge equal tiles. Reach 2048.");
-    let a = Array(16).fill(0);
-    function add() {
-      a[pick(range(16).filter((j) => !a[j]))] = Math.random() < 0.9 ? 2 : 4;
-      board(
-        4,
-        a.map((x) => x || ""),
-        () => {},
-        range(16).filter((j) => a[j] >= 8),
-      );
-    }
-    add();
-    add();
-    arrows((d) => {
-      let before = a.join();
-      for (let r = 0; r < 4; r++) {
-        let indexes = range(4).map((x) => (d % 2 ? x * 4 + r : r * 4 + x));
-        if (d > 1) indexes.reverse();
-        let row = indexes.map((j) => a[j]).filter(Boolean);
-        for (let j = 0; j < row.length - 1; j++)
-          if (row[j] === row[j + 1]) {
-            row.splice(j, 2, row[j] * 2);
-            points(row[j]);
+
+    for (let col = 0; col < SIZE; col++) {
+      let run = 1;
+      for (let row = 1; row <= SIZE; row++) {
+        const index = row * SIZE + col;
+        const previous = (row - 1) * SIZE + col;
+        if (row < SIZE && board[index] === board[previous]) {
+          run += 1;
+        } else {
+          if (run >= 3) {
+            for (let r = row - run; r < row; r++) matched.add(r * SIZE + col);
           }
-        indexes.forEach((j, x) => (a[j] = row[x] || 0));
+          run = 1;
+        }
       }
-      if (before !== a.join()) add();
-      if (a.includes(2048)) end("2048 reached!");
-      else if (
-        a.every(
-          (v, j) => v && v !== a[j + 4] && (j % 4 === 3 || v !== a[j + 1]),
-        )
-      )
-        end("No moves left");
-    });
-  } else if (i === 10 || i === 28) {
-    let snake = [i === 10 ? 44 : 0],
-      dir = 1,
-      next = 1,
-      food = 99,
-      walls =
-        i === 10
-          ? []
-          : [
-              2, 12, 22, 32, 42, 43, 44, 45, 46, 47, 57, 67, 77, 87, 54, 64, 74,
-              84, 94, 16, 26, 36, 38, 58, 78, 80, 81, 82,
-            ];
-    hint(
-      i === 10
-        ? "Use arrows to eat the stars. Avoid walls and your tail. Press a direction to start."
-        : "Use arrows to reach the star.",
-    );
-    function draw() {
-      board(
-        10,
-        range(100).map((j) =>
-          j === food
-            ? "★"
-            : walls.includes(j)
-              ? "■"
-              : snake.includes(j)
-                ? "●"
-                : "",
-        ),
-        () => {},
-        snake,
-      );
     }
-    function step() {
-      if (paused || ended) return;
-      dir = next;
-      let j = snake[0] + dir;
-      if (
-        j < 0 ||
-        j >= 100 ||
-        Math.abs((j % 10) - (snake[0] % 10)) > 1 ||
-        walls.includes(j) ||
-        snake.includes(j)
-      ) {
-        if (i === 10) end("Game over");
-        return;
-      }
-      snake.unshift(j);
-      if (j === food) {
-        points(10);
-        if (i === 28 || snake.length === 100) return end("You win!");
-        food = pick(range(100).filter((x) => !snake.includes(x)));
-      } else snake.pop();
-      draw();
+
+    return matched;
+  }
+
+  async function resolveMatches(matches, combo) {
+    matches.forEach(index => cells[index].classList.add('matching'));
+    const gained = matches.size * 120 * combo;
+    score += gained;
+
+    if (combo > 1 || matches.size >= 4) {
+      const words = ['SWEET!', 'COMBO x2!', 'AWESOME!', 'COMBO x3!', 'CRUSHED!'];
+      comboToast.textContent = words[Math.min(words.length - 1, combo + (matches.size >= 5 ? 2 : 0))];
+      comboToast.classList.remove('show');
+      void comboToast.offsetWidth;
+      comboToast.classList.add('show');
     }
-    draw();
-    arrows((d) => {
-      let delta = [-1, -10, 1, 10][d];
-      if (i === 10 && delta === -dir && snake.length > 1) return;
-      next = delta;
-      if (i === 28) step();
-      else if (!tick) tick = setInterval(step, 240);
+
+    playTone(330 + combo * 55, 0.09);
+    updateScoreUI();
+    await wait(270);
+
+    matches.forEach(index => {
+      board[index] = null;
+      cells[index].classList.remove('matching');
+      cells[index].innerHTML = '';
     });
   }
-}
+
+  async function collapseAndRefill() {
+    for (let col = 0; col < SIZE; col++) {
+      const pieces = [];
+      for (let row = SIZE - 1; row >= 0; row--) {
+        const piece = board[row * SIZE + col];
+        if (piece) pieces.push(piece);
+      }
+      for (let row = SIZE - 1; row >= 0; row--) {
+        const piece = pieces[SIZE - 1 - row] || randomPiece();
+        board[row * SIZE + col] = piece;
+        const cell = cells[row * SIZE + col];
+        cell.innerHTML = '';
+        const image = document.createElement('img');
+        image.src = `assets/${piece}.png`;
+        image.alt = '';
+        image.draggable = false;
+        cell.appendChild(image);
+        cell.classList.remove('drop');
+        void cell.offsetWidth;
+        cell.classList.add('drop');
+      }
+    }
+    await wait(300);
+  }
+
+  function updateScoreUI() {
+    scoreElement.textContent = score.toLocaleString();
+    objectiveFill.style.width = `${Math.min(100, score / TARGET_SCORE * 100)}%`;
+
+    const stars = score >= TARGET_SCORE ? 3 : score >= TARGET_SCORE * 0.7 ? 2 : score >= TARGET_SCORE * 0.4 ? 1 : 0;
+    starsElement.textContent = `${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}`;
+
+    if (score > best) {
+      bestElement.textContent = score.toLocaleString();
+    }
+  }
+
+  function finish(won) {
+    const stars = won ? (score >= TARGET_SCORE * 2 ? 3 : score >= TARGET_SCORE * 1.4 ? 2 : 1) : 0;
+    const levelKey = `headcrush_web_level_${currentLevel}`;
+    const previousStars = Number(localStorage.getItem(`${levelKey}_stars`) || 0);
+    localStorage.setItem(`${levelKey}_best`, String(Math.max(best, score)));
+    localStorage.setItem('headcrush_web_best', String(Math.max(best, score)));
+
+    if (won) {
+      localStorage.setItem(`${levelKey}_stars`, String(Math.max(previousStars, stars)));
+      if (currentLevel < 10) {
+        const unlocked = Number(localStorage.getItem('headcrush_web_unlocked') || 1);
+        localStorage.setItem('headcrush_web_unlocked', String(Math.max(unlocked, currentLevel + 1)));
+      }
+    }
+
+    endTitle.textContent = won ? 'Level Complete' : 'Out of Moves';
+    endText.textContent = won
+      ? `You scored ${score.toLocaleString()} and earned ${stars} star${stars === 1 ? '' : 's'}!`
+      : `You scored ${score.toLocaleString()}. Try again and reach ${TARGET_SCORE.toLocaleString()}!`;
+    nextLevelButton.hidden = !won || currentLevel >= 10;
+    endOverlay.hidden = false;
+    buildLevelStrip();
+  }
+
+  function playTone(frequency, duration) {
+    if (muted) return;
+    try {
+      audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      oscillator.frequency.value = frequency;
+      oscillator.type = 'sine';
+      gain.gain.setValueAtTime(0.05, audioContext.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + duration);
+      oscillator.connect(gain);
+      gain.connect(audioContext.destination);
+      oscillator.start();
+      oscillator.stop(audioContext.currentTime + duration);
+    } catch (_) {}
+  }
+
+  function wait(milliseconds) {
+    return new Promise(resolve => setTimeout(resolve, milliseconds));
+  }
+
+  function buildLevelStrip() {
+    const unlocked = Number(localStorage.getItem('headcrush_web_unlocked') || 1);
+    levelStrip.innerHTML = '';
+
+    LEVELS.forEach((level, index) => {
+      const levelNumber = index + 1;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = `level-button${levelNumber === currentLevel ? ' active' : ''}${levelNumber > unlocked ? ' locked' : ''}`;
+      button.innerHTML = `<small>${level.emoji}</small>${levelNumber}`;
+      button.setAttribute('aria-label', `Level ${levelNumber}: ${level.name}${levelNumber > unlocked ? ', locked' : ''}`);
+      button.addEventListener('click', () => {
+        if (levelNumber <= unlocked) loadLevel(levelNumber);
+      });
+      levelStrip.appendChild(button);
+    });
+  }
+
+  function loadLevel(levelNumber) {
+    currentLevel = levelNumber;
+    const level = LEVELS[levelNumber - 1];
+    PIECES = level.pieces;
+    TARGET_SCORE = level.target;
+    START_MOVES = level.moves;
+    document.body.dataset.world = String(levelNumber);
+    document.documentElement.style.setProperty('--world-accent', level.accent);
+    worldName.textContent = `${level.emoji} ${level.name}`;
+    levelTitle.textContent = `Level ${levelNumber}`;
+
+    const levelKey = `headcrush_web_level_${levelNumber}`;
+    best = Number(localStorage.getItem(`${levelKey}_best`) || 0);
+    bestElement.textContent = best.toLocaleString();
+
+    const savedStars = Number(localStorage.getItem(`${levelKey}_stars`) || 0);
+    starsElement.textContent = `${'★'.repeat(savedStars)}${'☆'.repeat(3 - savedStars)}`;
+
+    history.replaceState(null, '', `?level=${levelNumber}`);
+    restart();
+    buildLevelStrip();
+  }
+
+  function restart() {
+    selected = null;
+    score = 0;
+    moves = START_MOVES;
+    busy = false;
+    scoreElement.textContent = '0';
+    movesElement.textContent = String(moves);
+    objectiveFill.style.width = '0';
+    endOverlay.hidden = true;
+    nextLevelButton.hidden = true;
+    makeBoard();
+  }
+
+  soundButton.addEventListener('click', () => {
+    muted = !muted;
+    soundButton.textContent = muted ? '🔇' : '🔊';
+    soundButton.setAttribute('aria-label', muted ? 'Enable sound' : 'Mute sound');
+  });
+
+  document.getElementById('restartButton').addEventListener('click', restart);
+  nextLevelButton.addEventListener('click', () => {
+    if (currentLevel < 10) loadLevel(currentLevel + 1);
+  });
+  document.getElementById('homeButton').addEventListener('click', () => {
+    window.location.href = 'index.html';
+  });
+
+  loadLevel(currentLevel);
+})();
