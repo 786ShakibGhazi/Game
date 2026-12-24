@@ -343,6 +343,15 @@
     return new Promise(resolve => setTimeout(resolve, milliseconds));
   }
 
+  function syncBoardSize() {
+    boardElement.style.height = `${boardElement.getBoundingClientRect().width}px`;
+  }
+
+  window.addEventListener('resize', syncBoardSize);
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(syncBoardSize).observe(boardElement.parentElement);
+  }
+
   function buildLevelStrip() {
     const unlocked = Number(localStorage.getItem('headcrush_web_unlocked') || 1);
     levelStrip.innerHTML = '';
@@ -395,6 +404,7 @@
     endOverlay.hidden = true;
     nextLevelButton.hidden = true;
     makeBoard();
+    requestAnimationFrame(syncBoardSize);
   }
 
   soundButton.addEventListener('click', () => {
