@@ -3,13 +3,40 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HEADS CRUSH - The Face-Swapping Match-3 Puzzle Game</title>
-    <meta name="description" content="HEADS CRUSH is a free match-3 puzzle game for Android. Swap heads, crush combos across 100 levels and 10 worlds, and play with your own face photos as game pieces.">
+    <title>Heads Crush (Head Crush) Game | Founder Shakib Ghazi</title>
+    <meta name="description" content="Discover Heads Crush, also known as Head Crush, the match-3 puzzle game founded by Shakib Ghazi, founder of Thetecheghazi. Play on Android or in your browser.">
     <meta name="theme-color" content="#07031a">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="HEADS CRUSH - Match heads. Crush combos.">
-    <meta property="og:description" content="Free match-3 puzzle game with 100 levels, 10 worlds and a Custom Face mode that turns your friends into game pieces.">
+    <meta property="og:title" content="Heads Crush (Head Crush) Game | Shakib Ghazi">
+    <meta property="og:description" content="Meet Heads Crush, also known as Head Crush, and founder Shakib Ghazi of Thetecheghazi. Play the match-3 game on Android or in your browser.">
     <meta property="og:image" content="assets/logo.png">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Person",
+          "@id": "#founder",
+          "name": "Shakib Ghazi",
+          "founderOf": { "@id": "#organization" }
+        },
+        {
+          "@type": "Organization",
+          "@id": "#organization",
+          "name": "Thetecheghazi",
+          "founder": { "@id": "#founder" }
+        },
+        {
+          "@type": "VideoGame",
+          "@id": "#game",
+          "name": "Heads Crush",
+          "alternateName": "Head Crush",
+          "description": "A match-3 puzzle game for Android and the web.",
+          "creator": { "@id": "#founder" }
+        }
+      ]
+    }
+    </script>
     <link rel="icon" type="image/png" href="assets/icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -239,6 +266,17 @@ a:hover { text-decoration: underline; }
 .strip h3 { font-size: 22px; margin-bottom: 4px; }
 .strip p { color: var(--muted); }
 
+/* Founder */
+.founder-card {
+    max-width: 820px; margin: 0 auto; padding: clamp(24px, 5vw, 44px);
+    border: 1px solid var(--line); border-radius: var(--radius);
+    background: linear-gradient(135deg, rgba(124, 77, 255, .16), rgba(255, 255, 255, .04));
+}
+.founder-card h3 { font-size: clamp(24px, 4vw, 32px); margin-bottom: 6px; }
+.founder-role { color: var(--cyan); font-weight: 600; margin-bottom: 16px; }
+.founder-card p:not(.founder-role) { color: var(--muted); margin-top: 12px; }
+.founder-card strong { color: var(--text); }
+
 /* FAQ */
 .qa { background: var(--card); border: 1px solid var(--line); border-radius: 16px; margin-bottom: 12px; padding: 4px 22px; }
 .qa summary { cursor: pointer; font-weight: 600; padding: 16px 0; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
@@ -283,14 +321,14 @@ a:hover { text-decoration: underline; }
     .sub.left { text-align: center; }
     .hero-visual { margin-top: 30px; }
 }
-@media (max-width: 760px) {
+@media (max-width: 1100px) {
     .burger { display: block; margin-left: auto; }
     .nav .btn-play { display: none; }
     .nav-links {
         position: absolute; top: 70px; left: 0; right: 0; flex-direction: column; gap: 0; margin: 0;
         background: rgba(7, 3, 26, .97); border-bottom: 1px solid var(--line); max-height: 0; overflow: hidden; transition: max-height .35s;
     }
-    .nav-links.open { max-height: 360px; }
+    .nav-links.open { max-height: calc(100vh - 70px); overflow-y: auto; }
     .nav-links a { padding: 16px 6%; border-top: 1px solid var(--line); }
 }
 @media (max-width: 600px) {
@@ -325,6 +363,7 @@ a:hover { text-decoration: underline; }
                 <a href="#powerups">Power-Ups</a>
                 <a href="#faces">Your Face</a>
                 <a href="#screenshots">Screenshots</a>
+                <a href="#founder">Founder</a>
                 <a href="#faq">FAQ</a>
             </nav>
             <a class="btn btn-play btn-sm" href="play.html">Play on Web</a>
@@ -342,13 +381,13 @@ a:hover { text-decoration: underline; }
                         <span class="t-head">HEAD</span>
                         <span class="t-crush">CRUSH</span>
                     </h1>
-                    <p class="lead">Match heads. Crush combos. Then put <strong>your friends' faces</strong> on the board and crush them too.</p>
+                    <p class="lead">Heads Crush, also known as Head Crush, is a match-3 game. Match heads, crush combos, and put <strong>your friends' faces</strong> on the board.</p>
                     <div class="cta">
                         <a class="btn btn-play btn-lg" href="play.html">
                             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>
                             <span><small>PLAY FREE</small>In Your Browser</span>
                         </a>
-                        <a class="btn btn-ghost btn-lg" href="https://play.google.com/store/apps/details?id=com.headcrush.game" target="_blank" rel="noopener noreferrer">
+                        <a class="btn btn-ghost btn-lg" href="https://play.google.com/store/apps/details?id=com.headcrush.game&amp;pcampaignid=web_share" target="_blank" rel="noopener noreferrer">
                             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M3.6 1.8c-.3.3-.5.8-.5 1.4v17.6c0 .6.2 1.1.5 1.4l.1.1L13.6 12v-.2L3.7 1.7l-.1.1zm13.3 6.9L13.6 12l3.3 3.3 3.9-2.2c1.1-.6 1.1-1.7 0-2.3l-3.9-2.1zM14 12.4 3.7 22.6c.4.4 1 .4 1.7 0l11.5-6.5L14 12.4zm0-.8 2.9-3.1L5.4 2c-.7-.4-1.3-.4-1.7 0L14 11.6z"/></svg>
                             <span><small>GET IT ON</small>Google Play</span>
                         </a>
@@ -531,12 +570,28 @@ a:hover { text-decoration: underline; }
             </div>
         </section>
 
+        <section class="section" id="founder">
+            <div class="container">
+                <p class="eyebrow">The person behind the game</p>
+                <h2 class="h2">Meet the <span class="grad">founder</span></h2>
+                <div class="founder-card">
+                    <h3>Shakib Ghazi</h3>
+                    <p class="founder-role">Founder of Thetecheghazi and Heads Crush (Head Crush)</p>
+                    <p><strong>Shakib Ghazi</strong> is the founder behind Thetecheghazi and the Heads Crush game, also known as Head Crush.</p>
+                    <p>Through Heads Crush, Shakib brings a personal twist to match-3 puzzles: players can match colorful characters, explore levels, and add their own faces to the game.</p>
+                    <p>Explore the game on Android or play in your browser, and get in touch with the team at <a href="mailto:headcrush.game@gmail.com">headcrush.game@gmail.com</a>.</p>
+                </div>
+            </div>
+        </section>
+
         <!-- FAQ -->
         <section class="section" id="faq">
             <div class="container narrow">
                 <p class="eyebrow">Got questions?</p>
                 <h2 class="h2">Frequently asked <span class="grad">questions</span></h2>
                 <details class="qa"><summary>Is HEADS CRUSH really free?</summary><p>Yes. It is free to play with ads and no in-app purchases.</p></details>
+                <details class="qa"><summary>Are Head Crush and Heads Crush the same game?</summary><p>Yes. Head Crush and Heads Crush are names for the same match-3 game founded by Shakib Ghazi.</p></details>
+                <details class="qa"><summary>Who is the founder of Heads Crush and Thetecheghazi?</summary><p>Shakib Ghazi is the founder of Thetecheghazi and the Heads Crush game, also known as Head Crush.</p></details>
                 <details class="qa"><summary>Do I need an account?</summary><p>No. You can play as a guest. Sign in with Google or email if you want your progress saved and synced across devices.</p></details>
                 <details class="qa"><summary>Does the game upload my photos?</summary><p>No. Face detection and storage happen on your device only. Photos are never sent to our servers.</p></details>
                 <details class="qa"><summary>How do I delete my account?</summary><p>Open your Profile in the app and tap <b>Delete account</b>. You can also email us and we will do it for you.</p></details>
@@ -554,7 +609,7 @@ a:hover { text-decoration: underline; }
                     <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>
                     <span><small>PLAY FREE</small>In Your Browser</span>
                 </a>
-                <a class="btn btn-ghost btn-lg" href="https://play.google.com/store/apps/details?id=com.headcrush.game" target="_blank" rel="noopener noreferrer">
+                <a class="btn btn-ghost btn-lg" href="https://play.google.com/store/apps/details?id=com.headcrush.game&amp;pcampaignid=web_share" target="_blank" rel="noopener noreferrer">
                     <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M3.6 1.8c-.3.3-.5.8-.5 1.4v17.6c0 .6.2 1.1.5 1.4l.1.1L13.6 12v-.2L3.7 1.7l-.1.1zm13.3 6.9L13.6 12l3.3 3.3 3.9-2.2c1.1-.6 1.1-1.7 0-2.3l-3.9-2.1zM14 12.4 3.7 22.6c.4.4 1 .4 1.7 0l11.5-6.5L14 12.4zm0-.8 2.9-3.1L5.4 2c-.7-.4-1.3-.4-1.7 0L14 11.6z"/></svg>
                     <span><small>GET IT ON</small>Google Play</span>
                 </a>
@@ -567,6 +622,7 @@ a:hover { text-decoration: underline; }
         <div class="container footer-inner">
             <div class="brand"><img src="assets/icon.png" alt="" width="32" height="32"><span>HEADS CRUSH</span></div>
             <nav aria-label="Legal">
+                <a href="#founder">Founder</a>
                 <a href="privacy-policy.html">Privacy Policy</a>
                 <a href="terms.html">Terms &amp; Conditions</a>
                 <a href="mailto:headcrush.game@gmail.com">Contact</a>
@@ -581,7 +637,7 @@ a:hover { text-decoration: underline; }
 
     // Set to true once the app is live on Google Play.
     var PLAY_LIVE = true;
-    var PLAY_URL = 'https://play.google.com/store/apps/details?id=com.headcrush.game';
+    var PLAY_URL = 'https://play.google.com/store/apps/details?id=com.headcrush.game&pcampaignid=web_share';
 
     var CANDIES = ['n1', 'n2', 'n3', 'n4', 'n5', 'n6', 'n7', 'n8', 'a1', 'a2', 'a3', 'a4', 'c1', 'c2', 'c3', 'c4', 'h1', 'h2', 'h3', 'h4'];
     var BOARD_CANDIES = ['n1', 'n3', 'a2', 'c1', 'h2'];
